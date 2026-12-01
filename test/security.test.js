@@ -135,3 +135,20 @@ test("Android: the plugin registers only an inert placeholder for html-embed blo
   assert.strictEqual(made.length, 1);
   assert.match(made[0].text, /Android/);
 });
+
+// Mobile: the Chromium browser tab (Electron <webview>) exists only in the desktop app. Obsidian's mobile
+// emulation keeps Platform.isDesktopApp true, so the check has to look at Platform.isMobile as well.
+test("mobile: the browser-tab engine is offered on desktop only", () => {
+  const was = { ...platform };
+  try {
+    Object.assign(platform, { isDesktopApp: true, isMobile: false });
+    assert.strictEqual(proto.hasBrowserEngine(), true, "desktop app");
+    Object.assign(platform, { isDesktopApp: false, isMobile: true });
+    assert.strictEqual(proto.hasBrowserEngine(), false, "iPhone / iPad");
+    Object.assign(platform, { isDesktopApp: true, isMobile: true });
+    assert.strictEqual(proto.hasBrowserEngine(), false, "mobile emulation on desktop");
+  } finally {
+    for (const k of Object.keys(platform)) delete platform[k];
+    Object.assign(platform, was);
+  }
+});

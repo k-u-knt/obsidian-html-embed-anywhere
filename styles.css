@@ -81,3 +81,25 @@
   border: 1px solid rgba(var(--color-orange-rgb, 236, 117, 0), 0.4); border-radius: 6px;
 }
 .html-embed-anywhere-notice-tools { display: flex; gap: 6px; margin-left: auto; }
+
+/* ---- iPhone / iPad ---- */
+/* Some themes cap every iframe on a phone at the screen width (Things: "body.is-phone iframe { max-width: 350px
+   !important }"). An embed is as wide as its container: a canvas card can be wider than the screen, and an .html
+   file in its own tab fills the tab. */
+body.is-phone .html-embed-anywhere:not(.is-fixed) iframe,
+body.is-phone .html-embed-anywhere-fileview iframe { max-width: 100% !important; }
+body.is-phone .html-embed-anywhere.is-fixed iframe { max-width: none !important; }
+/* An .html file in its own tab ends above the phone's navigation bar, which floats over the view. */
+.workspace-leaf-content[data-type="html-embed-anywhere-file"] .view-content.html-embed-anywhere-fileview {
+  padding-bottom: var(--view-bottom-spacing, 0px);
+}
+/* Touch: the caption and the canvas card's two buttons are as tall as a finger needs. */
+.is-mobile .html-embed-anywhere-caption { display: flex; align-items: center; min-height: var(--touch-size-m, 44px); }
+.is-mobile .html-embed-anywhere.is-web .html-embed-anywhere-caption { display: inline-flex; }
+.is-mobile .html-embed-anywhere-bar .html-embed-anywhere-caption { display: block; min-height: 0; line-height: var(--touch-size-m, 44px); }
+.is-mobile .html-embed-anywhere-btn {
+  min-height: var(--touch-size-m, 44px);
+  padding: 0 12px;
+  font-size: var(--font-ui-small);
+}
+.is-mobile .html-embed-anywhere-btn svg { width: 18px; height: 18px; }

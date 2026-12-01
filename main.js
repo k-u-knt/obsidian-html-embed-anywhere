@@ -181,13 +181,14 @@ class HtmlEmbedSettings extends PluginSettingTab {
       .setName("Canvas card width")
       .setDesc("Width in pixels of cards created on a canvas.")
       .addText((t) => t.setValue(String(s.canvasWidth)).onChange(async (v) => { s.canvasWidth = parseInt(v, 10) || 820; await save(); }));
-    new Setting(containerEl).setName("Web pages").setHeading();
-    new Setting(containerEl)
+    const web = new Setting(containerEl).setName("Web pages").setHeading();
+    if (!this.plugin.hasBrowserEngine()) web.setDesc("On iPhone and iPad, embedded web pages are shown in a simple frame. Sites that need a sign-in may not work there. The browser tab, which keeps logins, is available in the desktop app.");
+    if (this.plugin.hasBrowserEngine()) new Setting(containerEl)
       .setName("Web page engine (desktop)")
       .setDesc("Browser tab: embedded web pages run as a full Chromium browser tab with its own persistent session — logins, cookies, local storage and cache are kept, so services that need a sign-in (Paperpile, dashboards …) work. Google itself refuses sign-in inside embedded browsers, so use a site's email/password (or Microsoft/Apple) sign-in instead. Simple frame: a plain iframe (always used on iPhone/iPad, where logins inside embeds often fail).")
       .addDropdown((d) => d.addOptions({ browser: "Browser tab (keeps logins)", iframe: "Simple frame" })
         .setValue(s.webEngine || "browser").onChange(async (v) => { s.webEngine = v; await save(); }));
-    new Setting(containerEl)
+    if (this.plugin.hasBrowserEngine()) new Setting(containerEl)
       .setName("Clear saved logins and cache")
       .setDesc("Signs you out of every site used in web embeds on this device and empties their cache.")
       .addButton((b) => b.setButtonText("Clear").setWarning().onClick(async () => { await this.plugin.clearWebSession(); }));
@@ -855,11 +856,15 @@ module.exports = class HtmlEmbedAnywhere extends Plugin {
     return this.isLocalOrAppOrigin(url, appOrigin) ? LOCAL_SANDBOX : WEB_SANDBOX;
   }
 
+  // The Chromium browser tab (Electron <webview>) exists only in the desktop app. Obsidian's mobile emulation
+  // keeps Platform.isDesktopApp true, so Platform.isMobile is checked too: emulation then shows what a phone shows.
+  hasBrowserEngine() { return Platform.isDesktopApp && !Platform.isMobile; }
+
   renderUrl(url, hArg, el, ctx, opts) {
     const height = (opts && opts.fixed && opts.fixed.h) || parseInt(hArg, 10) || parseInt(this.settings.defaultHeight, 10) || 600;
     const wrap = el.createDiv({ cls: "html-embed-anywhere is-web" });
     let iframe;
-    if (Platform.isDesktopApp && this.settings.webEngine !== "iframe") {
+    if (this.hasBrowserEngine() && this.settings.webEngine !== "iframe") {
       // Electron <webview>: a real Chromium tab in a persistent session, so sign-ins, cookies,
       // IndexedDB, service workers and the HTTP cache survive restarts (unlike a third-party iframe).
       iframe = wrap.createEl("webview");
